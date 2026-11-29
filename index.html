@@ -11,10 +11,11 @@
             box-sizing: border-box;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
-        body {
+        html, body {
             background-color: #050a14;
             color: #00f3ff;
-            height: 100vh;
+            height: 100dvh;
+            width: 100%;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
@@ -22,24 +23,25 @@
         }
         /* Header & API Setup */
         .header {
-            padding: 15px;
+            padding: 12px 15px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             border-bottom: 1px solid rgba(0, 243, 255, 0.2);
-            background: rgba(5, 10, 20, 0.9);
+            background: rgba(5, 10, 20, 0.95);
+            flex-shrink: 0;
         }
         .header h2 {
             letter-spacing: 3px;
-            font-size: 1.2rem;
+            font-size: 1.15rem;
             text-shadow: 0 0 10px #00f3ff;
         }
         .settings-btn {
             background: transparent;
             border: 1px solid #00f3ff;
             color: #00f3ff;
-            padding: 5px 10px;
-            border-radius: 5px;
+            padding: 6px 12px;
+            border-radius: 6px;
             font-size: 0.8rem;
             cursor: pointer;
         }
@@ -50,16 +52,18 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 20px 0;
+            padding: 15px 0;
+            flex-shrink: 0;
         }
         .orb {
-            width: 110px;
-            height: 110px;
+            width: 95px;
+            height: 95px;
             border-radius: 50%;
             background: radial-gradient(circle, #00f3ff 10%, #0051ff 60%, transparent 80%);
             box-shadow: 0 0 30px #00f3ff, inset 0 0 20px #ffffff;
             animation: pulse 2s infinite ease-in-out;
             transition: all 0.3s ease;
+            cursor: pointer;
         }
         .orb.listening {
             background: radial-gradient(circle, #ff0055 10%, #ff5500 60%, transparent 80%);
@@ -67,8 +71,8 @@
             transform: scale(1.1);
         }
         .status-text {
-            margin-top: 12px;
-            font-size: 0.85rem;
+            margin-top: 10px;
+            font-size: 0.8rem;
             color: #88d8e6;
             letter-spacing: 1px;
         }
@@ -82,16 +86,16 @@
         .chat-box {
             flex: 1;
             overflow-y: auto;
-            padding: 15px;
+            padding: 12px 15px;
             display: flex;
             flex-direction: column;
             gap: 10px;
         }
         .msg {
-            max-width: 80%;
+            max-width: 82%;
             padding: 10px 14px;
             border-radius: 12px;
-            font-size: 0.95rem;
+            font-size: 0.92rem;
             line-height: 1.4;
             word-wrap: break-word;
         }
@@ -110,16 +114,18 @@
 
         /* Bottom Input & Mic Controls */
         .controls {
-            padding: 12px;
+            padding: 10px 12px;
             background: #081021;
-            border-top: 1px solid rgba(0, 243, 255, 0.2);
+            border-top: 1px solid rgba(0, 243, 255, 0.25);
             display: flex;
             gap: 8px;
             align-items: center;
+            flex-shrink: 0;
         }
         input[type="text"] {
             flex: 1;
-            padding: 12px;
+            min-width: 0;
+            padding: 11px 15px;
             border-radius: 25px;
             border: 1px solid #00f3ff;
             background: #050a14;
@@ -128,8 +134,8 @@
             font-size: 0.95rem;
         }
         .btn {
-            width: 45px;
-            height: 45px;
+            width: 44px;
+            height: 44px;
             border-radius: 50%;
             border: none;
             background: #00f3ff;
@@ -140,6 +146,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            flex-shrink: 0;
         }
         .btn-mic {
             background: #ff0055;
@@ -155,6 +162,7 @@
             justify-content: center;
             align-items: center;
             padding: 20px;
+            z-index: 100;
         }
         .modal-content {
             background: #0a1428;
@@ -172,6 +180,7 @@
             background: #050a14;
             border: 1px solid #00f3ff;
             color: white;
+            border-radius: 6px;
         }
     </style>
 </head>
@@ -183,8 +192,8 @@
     </div>
 
     <div class="orb-container">
-        <div class="orb" id="orb"></div>
-        <div class="status-text" id="status">Tap Mic or Type Command</div>
+        <div class="orb" id="orb" onclick="startListening()"></div>
+        <div class="status-text" id="status">Tap Orb / Mic or Type Command</div>
     </div>
 
     <div class="chat-box" id="chatBox">
@@ -214,7 +223,6 @@
         const textInput = document.getElementById('textInput');
         let GEMINI_API_KEY = localStorage.getItem('meoo_api_key') || '';
 
-        // API Modal Functions
         function openModal() {
             document.getElementById('apiKeyInput').value = GEMINI_API_KEY;
             document.getElementById('apiModal').style.display = 'flex';
@@ -226,7 +234,6 @@
             speak("API key save ho gayi hai. Ab main full power par kaam kar sakta hoon.");
         }
 
-        // Message Screen Par Dikhana
         function addMessage(text, sender) {
             const div = document.createElement('div');
             div.className = `msg ${sender}-msg`;
@@ -235,11 +242,10 @@
             chatBox.scrollTop = chatBox.scrollHeight;
         }
 
-        // Meoo ka Bolna (Text-to-Speech)
         function speak(text) {
             window.speechSynthesis.cancel();
             const utterance = new SpeechSynthesisUtterance(text);
-            utterance.lang = 'hi-IN'; // Hindi + English mix accent
+            utterance.lang = 'hi-IN';
             utterance.rate = 1.05;
             utterance.pitch = 1.0;
             
@@ -254,7 +260,6 @@
             window.speechSynthesis.speak(utterance);
         }
 
-        // Aawaz Sunna (Speech-to-Text)
         function startListening() {
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
             if (!SpeechRecognition) {
@@ -263,7 +268,7 @@
             }
 
             const recognition = new SpeechRecognition();
-            recognition.lang = 'en-IN'; // Hinglish commands aasaani se samajhta hai
+            recognition.lang = 'en-IN';
             recognition.interimResults = false;
 
             recognition.onstart = () => {
@@ -297,11 +302,9 @@
             processCommand(text);
         }
 
-        // Commands Handle Karna
         async function processCommand(rawCmd) {
             const cmd = rawCmd.toLowerCase();
 
-            // 1. Direct Action Commands
             if (cmd.includes('open youtube') || cmd.includes('youtube kholo')) {
                 reply("YouTube open kar raha hoon.");
                 window.open('https://www.youtube.com', '_blank');
@@ -334,7 +337,6 @@
                 return;
             }
 
-            // 2. Smart AI Response (Gemini API)
             if (!GEMINI_API_KEY) {
                 reply("Mujhe smart jawab dene ke liye upar 'API Key' button par click karke apni Gemini API key daalein.");
                 return;
